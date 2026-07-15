@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "EatNow",
+    "slug": "eatnow",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FBFAF6",
+    "splash": {
+      "backgroundColor": "#FBFAF6"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.you.eatnow"
+    },
+    "android": {
+      "package": "com.you.eatnow"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-secure-store"
+    ]
+  }
+}
