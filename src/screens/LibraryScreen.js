@@ -9,25 +9,40 @@ import {
 import { useFocusEffect } from "@react-navigation/native";
 import { C, serif, TYPES } from "../theme";
 import { Chip } from "../components/UI";
-import { getAllRecipes, listMains } from "../db";
+import { getAllRecipes, listMains, listMainCats } from "../db";
+
+// 时长档位 → 查询范围（分钟）
+const TIME_BUCKETS = {
+  全部: {},
+  "15分钟内": { maxTime: 15 },
+  "15–30分钟": { minTime: 15, maxTime: 30 },
+  "30–60分钟": { minTime: 30, maxTime: 60 },
+  "1小时以上": { minTime: 60 },
+};
 
 export default function LibraryScreen({ navigation }) {
   const [type, setType] = useState("全部");
+  const [timeBucket, setTimeBucket] = useState("全部");
+  const [mainCat, setMainCat] = useState("全部");
   const [main, setMain] = useState("全部");
   const [recipes, setRecipes] = useState([]);
+  const [cats, setCats] = useState([]);
   const [mains, setMains] = useState([]);
   const [total, setTotal] = useState(0);
 
   const load = useCallback(() => {
-    setMains(["全部", ...listMains()]);
+    setCats(["全部", ...listMainCats()]);
+    setMains(["全部", ...listMains(mainCat === "全部" ? null : mainCat)]);
     setTotal(getAllRecipes().length);
     setRecipes(
       getAllRecipes({
         type: type === "全部" ? null : type,
+        mainCat: mainCat === "全部" ? null : mainCat,
         main: main === "全部" ? null : main,
+        ...TIME_BUCKETS[timeBucket],
       })
     );
-  }, [type, main]);
+  }, [type, mainCat, main, timeBucket]);
 
   useFocusEffect(load);
 
@@ -47,6 +62,31 @@ export default function LibraryScreen({ navigation }) {
         ))}
       </ScrollView>
 
+      <Text style={s.label}>按耗时</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipRow}>
+        {Object.keys(TIME_BUCKETS).map((t) => (
+          <Chip key={t} active={timeBucket === t} onPress={() => setTimeBucket(t)}>
+            {t}
+          </Chip>
+        ))}
+      </ScrollView>
+
+      <Text style={s.label}>按食材大类</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipRow}>
+        {cats.map((c) => (
+          <Chip
+            key={c}
+            active={mainCat === c}
+            onPress={() => {
+              setMainCat(c);
+              setMain("全部"); // 换大类后旧的具体食材可能不在新列表里
+            }}
+          >
+            {c}
+          </Chip>
+        ))}
+      </ScrollView>
+
       <Text style={s.label}>按食材</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipRow}>
         {mains.map((m) => (
@@ -62,6 +102,8 @@ export default function LibraryScreen({ navigation }) {
           <TouchableOpacity
             onPress={() => {
               setType("全部");
+              setTimeBucket("全部");
+              setMainCat("全部");
               setMain("全部");
             }}
           >

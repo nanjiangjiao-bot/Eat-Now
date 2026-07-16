@@ -17,4 +17,4 @@ export const C = {
 
 export const serif = Platform.select({ ios: "Songti SC", android: "serif" });
 
-export const TYPES = ["炒菜", "凉拌", "蒸菜", "炖菜", "甜点", "汤粥", "饮品"];
+export const TYPES = ["炒菜", "凉拌", "蒸菜", "炖菜", "主食", "汤粥", "甜点", "饮品", "酱料"];

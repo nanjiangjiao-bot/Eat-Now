@@ -4,7 +4,7 @@ export const SEED_RECIPES = [
   {
     name: "番茄炖牛腩",
     type: "炖菜",
-    mains: ["牛肉", "番茄"],
+    mains: [{ name: "牛肉", category: "肉" }, { name: "番茄", category: "菜" }],
     timeMinutes: 90,
     difficulty: "中等",
     note: "汤汁拌饭一绝",
@@ -30,7 +30,7 @@ export const SEED_RECIPES = [
   {
     name: "蒜蓉粉丝蒸虾",
     type: "蒸菜",
-    mains: ["虾", "粉丝"],
+    mains: [{ name: "虾", category: "肉" }, { name: "粉丝", category: "主食" }],
     timeMinutes: 25,
     difficulty: "简单",
     note: "宴客硬菜，其实很快",
@@ -54,7 +54,7 @@ export const SEED_RECIPES = [
   {
     name: "青椒土豆丝",
     type: "炒菜",
-    mains: ["土豆", "青椒"],
+    mains: [{ name: "土豆", category: "菜" }, { name: "青椒", category: "菜" }],
     timeMinutes: 15,
     difficulty: "简单",
     note: "快手家常",
@@ -77,7 +77,7 @@ export const SEED_RECIPES = [
   {
     name: "拍黄瓜",
     type: "凉拌",
-    mains: ["黄瓜"],
+    mains: [{ name: "黄瓜", category: "菜" }],
     timeMinutes: 10,
     difficulty: "简单",
     note: "夏天餐桌钉子户",
@@ -100,7 +100,7 @@ export const SEED_RECIPES = [
   {
     name: "冬瓜排骨汤",
     type: "汤粥",
-    mains: ["排骨", "冬瓜"],
+    mains: [{ name: "排骨", category: "肉" }, { name: "冬瓜", category: "菜" }],
     timeMinutes: 60,
     difficulty: "简单",
     note: "清淡但不寡淡",
@@ -122,7 +122,7 @@ export const SEED_RECIPES = [
   {
     name: "红糖糍粑",
     type: "甜点",
-    mains: ["糯米"],
+    mains: [{ name: "糯米", category: "主食" }],
     timeMinutes: 20,
     difficulty: "简单",
     note: "火锅店同款",
@@ -143,7 +143,7 @@ export const SEED_RECIPES = [
   {
     name: "杨枝甘露",
     type: "饮品",
-    mains: ["芒果", "西柚"],
+    mains: [{ name: "芒果", category: "水果" }, { name: "西柚", category: "水果" }],
     timeMinutes: 30,
     difficulty: "中等",
     note: "比奶茶店便宜一半",

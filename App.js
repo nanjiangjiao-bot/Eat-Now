@@ -10,6 +10,7 @@ import TodayScreen from "./src/screens/TodayScreen";
 import LibraryScreen from "./src/screens/LibraryScreen";
 import ImportScreen from "./src/screens/ImportScreen";
 import DetailScreen from "./src/screens/DetailScreen";
+import EditScreen from "./src/screens/EditScreen";
 import SettingsScreen from "./src/screens/SettingsScreen";
 
 const Tab = createBottomTabNavigator();
@@ -24,6 +25,12 @@ const theme = {
     text: C.ink,
     border: C.line,
     notification: C.red,
+  },
+  fonts: {
+    regular: { fontFamily: "sans-serif", fontWeight: "400" },
+    medium: { fontFamily: "sans-serif-medium", fontWeight: "500" },
+    bold: { fontFamily: "sans-serif", fontWeight: "700" },
+    heavy: { fontFamily: "sans-serif", fontWeight: "900" },
   },
 };
 
@@ -59,13 +66,48 @@ function Tabs({ navigation }) {
   );
 }
 
-export default function App() {
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: "center", padding: 24 }}>
+          <Text style={{ fontFamily: serif, fontSize: 20, color: C.red, marginBottom: 12 }}>出错了</Text>
+          <Text style={{ color: C.body }}>{String(this.state.error?.message || this.state.error)}</Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function App() {
   const [ready, setReady] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    initDb();
-    setReady(true);
+    try {
+      initDb();
+      setReady(true);
+    } catch (e) {
+      setError(e);
+    }
   }, []);
+
+  if (error) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: "center", padding: 24 }}>
+        <Text style={{ fontFamily: serif, fontSize: 20, color: C.red, marginBottom: 12 }}>数据库初始化失败</Text>
+        <Text style={{ color: C.body }}>{String(error?.message || error)}</Text>
+      </View>
+    );
+  }
 
   if (!ready) {
     return (
@@ -88,8 +130,17 @@ export default function App() {
       >
         <Stack.Screen name="Main" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen name="Detail" component={DetailScreen} options={{ title: "" }} />
+        <Stack.Screen name="Edit" component={EditScreen} options={{ title: "编辑菜谱" }} />
         <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: "设置" }} />
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+export default function Root() {
+  return (
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   );
 }

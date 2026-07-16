@@ -10,9 +10,10 @@ import {
 } from "react-native";
 import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
+import * as DocumentPicker from "expo-document-picker";
 import { C, serif } from "../theme";
 import { getApiKey, setApiKey } from "../api/keystore";
-import { exportAllAsJson } from "../db";
+import { exportAllAsJson, importFromJson } from "../db";
 
 export default function SettingsScreen() {
   const [key, setKey] = useState("");
@@ -40,6 +41,24 @@ export default function SettingsScreen() {
       }
     } catch (e) {
       Alert.alert("导出失败", e.message);
+    }
+  };
+
+  const restore = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({
+        type: "application/json",
+        copyToCacheDirectory: true,
+      });
+      if (res.canceled || !res.assets?.length) return;
+      const json = await FileSystem.readAsStringAsync(res.assets[0].uri);
+      const { added, skipped } = importFromJson(json);
+      Alert.alert(
+        "导入完成",
+        `新增 ${added} 道` + (skipped ? `，跳过 ${skipped} 条（同名或格式不对）` : "")
+      );
+    } catch (e) {
+      Alert.alert("导入失败", e.message);
     }
   };
 
@@ -73,6 +92,13 @@ export default function SettingsScreen() {
       </Text>
       <TouchableOpacity style={s.btnGhost} onPress={backup}>
         <Text style={s.btnGhostText}>导出菜谱 JSON</Text>
+      </TouchableOpacity>
+
+      <Text style={[s.hint, { marginTop: 20 }]}>
+        从 JSON 文件恢复/合并菜谱。支持本 app 导出的备份文件，同名菜谱自动跳过。
+      </Text>
+      <TouchableOpacity style={s.btnGhost} onPress={restore}>
+        <Text style={s.btnGhostText}>导入菜谱 JSON</Text>
       </TouchableOpacity>
     </ScrollView>
   );

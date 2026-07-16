@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { C, serif, TYPES } from "../theme";
 import { Chip } from "../components/UI";
-import { parseRecipeText } from "../api/deepseek";
+import { parseRecipeText, generateRecipeByName } from "../api/deepseek";
 import { getApiKey } from "../api/keystore";
 import { insertRecipe } from "../db";
 
@@ -20,6 +20,7 @@ import { insertRecipe } from "../db";
 // DeepSeek 视觉 API 开放后，会直接支持传图，届时无需本地 OCR。
 export default function ImportScreen({ navigation }) {
   const [rawText, setRawText] = useState("");
+  const [dishName, setDishName] = useState("");
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState(null); // 解析后的可编辑草稿
 
@@ -29,28 +30,35 @@ export default function ImportScreen({ navigation }) {
       Alert.alert("没有内容", "先粘贴菜谱文字");
       return;
     }
-    try {
-      setBusy(true);
-      await runParse(rawText);
-    } catch (e) {
-      setBusy(false);
-      Alert.alert("出错了", e.message);
-    }
+    await runTask((key) => parseRecipeText(rawText, key));
   };
 
-  const runParse = async (text) => {
+  // ---- 输入菜名让 DeepSeek 生成 ----
+  const fromName = async () => {
+    if (!dishName.trim()) {
+      Alert.alert("没有菜名", "先输入想做的菜名");
+      return;
+    }
+    await runTask((key) => generateRecipeByName(dishName, key));
+  };
+
+  const runTask = async (task) => {
     const key = await getApiKey();
     if (!key) {
-      setBusy(false);
       Alert.alert("未设置 API Key", "请先到「设置」填写 DeepSeek API Key", [
         { text: "去设置", onPress: () => navigation.navigate("Settings") },
         { text: "取消", style: "cancel" },
       ]);
       return;
     }
-    const parsed = await parseRecipeText(text, key);
-    setBusy(false);
-    setDraft(parsed);
+    try {
+      setBusy(true);
+      setDraft(await task(key));
+    } catch (e) {
+      Alert.alert("出错了", e.message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   // ---- 保存草稿 ----
@@ -62,6 +70,7 @@ export default function ImportScreen({ navigation }) {
     insertRecipe(draft);
     setDraft(null);
     setRawText("");
+    setDishName("");
     Alert.alert("已入库", `「${draft.name}」加入菜谱库`, [
       { text: "去看看", onPress: () => navigation.navigate("菜谱") },
       { text: "再导一道", style: "cancel" },
@@ -92,7 +101,11 @@ export default function ImportScreen({ navigation }) {
         </ScrollView>
 
         <Text style={s.field}>主食材</Text>
-        <Text style={s.readonly}>{draft.mains.join("、") || "（无）"}</Text>
+        <Text style={s.readonly}>
+          {(draft.mainDetails || []).map((m) => `${m.name}（${m.category}）`).join("、") ||
+            draft.mains.join("、") ||
+            "（无）"}
+        </Text>
 
         <Text style={s.field}>备料（{draft.ingredients.length}）</Text>
         {draft.ingredients.map((ing, i) => (
@@ -123,8 +136,27 @@ export default function ImportScreen({ navigation }) {
   return (
     <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
       <Text style={s.title}>导入菜谱</Text>
-      <Text style={s.sub}>粘贴菜谱文字，交给 DeepSeek 整理成结构化菜谱</Text>
+      <Text style={s.sub}>输入菜名让 DeepSeek 生成，或粘贴菜谱文字整理入库</Text>
 
+      <Text style={s.field}>想做什么菜？</Text>
+      <View style={s.nameRow}>
+        <TextInput
+          style={[s.input, { flex: 1 }]}
+          value={dishName}
+          onChangeText={setDishName}
+          placeholder="如：麻婆豆腐"
+          placeholderTextColor={C.faint}
+          editable={!busy}
+          onSubmitEditing={fromName}
+          returnKeyType="search"
+        />
+        <TouchableOpacity style={[s.nameBtn, busy && { opacity: 0.5 }]} onPress={fromName} disabled={busy}>
+          <Text style={s.nameBtnText}>生成菜谱</Text>
+        </TouchableOpacity>
+      </View>
+      <Text style={s.genHint}>做法由 DeepSeek 按常见家常做法生成，入库前记得确认修改。</Text>
+
+      <Text style={s.field}>或者，粘贴现成的菜谱文字</Text>
       <TextInput
         style={s.textarea}
         value={rawText}
@@ -138,7 +170,7 @@ export default function ImportScreen({ navigation }) {
       {busy ? (
         <View style={s.busyBox}>
           <ActivityIndicator color={C.red} />
-          <Text style={s.busyText}>DeepSeek 正在解析…</Text>
+          <Text style={s.busyText}>DeepSeek 正在处理…</Text>
         </View>
       ) : (
         <TouchableOpacity style={s.primary} onPress={fromText}>
@@ -190,5 +222,14 @@ const s = StyleSheet.create({
   },
   chipRow: { flexGrow: 0 },
   readonly: { fontSize: 15, color: C.body },
+  nameRow: { flexDirection: "row", gap: 8 },
+  nameBtn: {
+    backgroundColor: C.red,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    justifyContent: "center",
+  },
+  nameBtnText: { color: C.redCream, fontSize: 14, fontWeight: "600" },
+  genHint: { fontSize: 12, color: C.faint, marginTop: 8 },
   line: { fontSize: 14, color: C.body, lineHeight: 24 },
 });

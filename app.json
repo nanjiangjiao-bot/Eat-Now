@@ -6,19 +6,31 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FBFAF6",
+    "icon": "./assets/icon.png",
     "splash": {
-      "backgroundColor": "#FBFAF6"
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FDFEEC"
     },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.you.eatnow"
     },
     "android": {
-      "package": "com.you.eatnow"
+      "package": "com.you.eatnow",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FDFEEC"
+      }
     },
     "plugins": [
       "expo-sqlite",
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f75956d9-54b0-45f7-a7ca-1d90bad9f732"
+      }
+    }
   }
 }
